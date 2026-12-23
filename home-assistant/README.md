@@ -17,13 +17,20 @@ those entities below the drawing.
 
 ## Install
 
-1. Copy `samsung-hvac-card.js` to `/config/www/`. If you had to create the `www` directory,
-   restart Home Assistant.
-2. *Settings → Dashboards → ⋮ → Resources → Add resource*: URL `/local/samsung-hvac-card.js?v=1`,
-   type *JavaScript module*. If the menu does not
-   show *Resources*, open `/config/lovelace/resources` directly. Raise the number
-   after `v=` when you update the file, so that browsers load the new one.
-3. Add a *Manual* card, best in a view of type *Panel (single card)*:
+**Through the Marketplace** (Home Assistant 2026.11 or newer, formerly HACS)
+
+1. *Settings → Marketplace → Add from link*: `https://github.com/neutrinus/samsung-hvac-local`,
+   type *Dashboard*. Home Assistant asks you to connect GitHub the first time. In HACS on older
+   versions: *⋮ → Custom repositories*.
+2. Install *Samsung HVAC Local Card*. The dashboard resource is added for you, and new versions show up as
+   updates. The bridge firmware is not part of this: that comes through ESPHome.
+
+**By hand**: copy [`dist/samsung-hvac-card.js`](../dist/samsung-hvac-card.js) to `/config/www/` and add
+the resource `/local/samsung-hvac-card.js?v=1` (type *JavaScript module*) at
+`/config/lovelace/resources`. Raise the number after `v=` with every new version. When you switch to the
+Marketplace, delete this file and resource.
+
+Then add a *Manual* card, best in a view of type *Panel (single card)*:
 
 ```yaml
 type: custom:samsung-hvac-card
