@@ -6,7 +6,7 @@
  * outdoor: Outdoor unit          # device name of the outdoor unit
  * rooms: [Living, Bedroom]       # device names of the indoor units, ports A to D in order
  *
- * Only what the system reports is drawn. See README.md in this directory for all options.
+ * Only what the system reports is drawn. See home-assistant/README.md for all options.
  * No dependencies, no build step.
  */
 
