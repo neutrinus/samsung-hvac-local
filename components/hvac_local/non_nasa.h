@@ -47,6 +47,7 @@ struct NonNasaIndoor {
   float demand = NAN;     // 1 while the unit asks for heating or cooling, else 0
   float filter_alarm = NAN;  // 0 or 1
   float filter_use = NAN;    // % of the run time after which the unit raises the filter alarm
+  float filter_hours_left = NAN;  // hours of running until that alarm, 0 once it is due
   float humidity = NAN;   // % at the unit's own sensor, see docs/non-nasa-protocol.md
   float capacity_request_kw = NAN;  // what the unit asks of the outdoor unit, 0 while it asks nothing
 };
@@ -117,7 +118,10 @@ class NonNasaReader {
     }
     if (fresh(r.humidity_ms, now_ms)) u.humidity = r.values.humidity;
     if (fresh(r.capacity_ms, now_ms)) u.capacity_request_kw = r.values.capacity_request_kw;
-    if (fresh(r.filter_ms, now_ms, MAX_AGE_SLOW_MS)) u.filter_use = r.values.filter_use;
+    if (fresh(r.filter_ms, now_ms, MAX_AGE_SLOW_MS)) {
+      u.filter_use = r.values.filter_use;
+      u.filter_hours_left = r.values.filter_hours_left;
+    }
     return u;
   }
 
@@ -143,6 +147,8 @@ class NonNasaReader {
   static constexpr uint8_t START = 0x32, END = 0x34, OUTDOOR = 0xC8, VALVE_BOARD = 0xCC, MAX_INDOOR = 0x0F;
   static constexpr uint32_t MAX_AGE_MS = 120000, MAX_AGE_SLOW_MS = 600000;
   static constexpr float FILTER_COUNTER_FULL = 10000.0f;
+  // The counter rises by 5 for every 30 minutes that the unit is on (seen on five units)
+  static constexpr float FILTER_HOURS_PER_COUNT = 0.1f;
   static constexpr float MAINS_VOLTAGE = 230.0f;  // until the DC link voltage has been seen
   // Measured on two units against a sub-meter at 241 to 243 V: the DC link stood at 1.35 times the
   // mains voltage while the compressor was stopped and at 1.30 times while it ran. Single readings
@@ -223,7 +229,9 @@ class NonNasaReader {
         const uint8_t page = buffer_[4];  // one of 9 per message
         if (page == 2) {
           // Counts up while the unit runs and stops at 10000, where the filter alarm comes on
-          r.values.filter_use = std::fmin(word(9), FILTER_COUNTER_FULL) * 100.0f / FILTER_COUNTER_FULL;
+          const float count = std::fmin(word(9), FILTER_COUNTER_FULL);
+          r.values.filter_use = count * 100.0f / FILTER_COUNTER_FULL;
+          r.values.filter_hours_left = (FILTER_COUNTER_FULL - count) * FILTER_HOURS_PER_COUNT;
           r.filter_ms = stamp(now_ms);
         } else if (page == 7) {
           for (size_t i = 0; i < 3; i++) r.errors[i] = word(5 + 2 * i);

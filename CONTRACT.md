@@ -47,6 +47,7 @@ system, not in the bridge. Every entity is optional: a client hides what is miss
 | sensor | `EVA in temperature` (`eva_in_temperature`) | °C | Evaporator inlet (diagnostic) |
 | sensor | `EVA out temperature` (`eva_out_temperature`) | °C | Evaporator outlet (diagnostic) |
 | sensor | `Filter usage` (`filter_usage`) | % | Filter usage, 100 % = clean the filter (non-NASA: the unit's own counter, message 1C) |
+| sensor | `Filter hours left` (`filter_hours_left`) | h | Hours of running until the filter alarm, 1000 after a reset and 0 once a cleaning is due (non-NASA only, from the same counter) |
 | sensor | `Filter hours` (`filter_hours`) | h | Hours since the last filter reset (NASA 0x4222) |
 | sensor | `Filter capacity` (`filter_capacity`) | h | Hours until a cleaning is due (NASA 0x42E5) |
 | binary_sensor | `Filter alarm` (`filter_alarm`) | | On = the unit asks for a filter cleaning (NASA 0x4027, non-NASA message 20) |
