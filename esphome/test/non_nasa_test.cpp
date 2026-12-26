@@ -188,10 +188,13 @@ int main() {
     r.feed(frame(0x01, 0x1C, {0x02, 0x6E, 0x5C, 0x5B, 0x00, 0x00, 0x05, 0x00}), 5000);
     check("filter due", near(r.indoor(0x00, 5000).filter_use, 100));
     check("filter just reset", near(r.indoor(0x01, 5000).filter_use, 0.05f));
+    check("filter hours left: none when due, 999.5 after 30 minutes",
+          near(r.indoor(0x00, 5000).filter_hours_left, 0) && near(r.indoor(0x01, 5000).filter_hours_left, 999.5f));
     r.feed(frame(0x01, 0x1C, {0x05, 0x03, 0xE4, 0, 0, 0, 0, 0}), 6000);  // page 5: the fan speed
     check("other pages are not the counter", near(r.indoor(0x01, 6000).filter_use, 0.05f));
     check("filter counter outlives the two minutes between its messages", near(r.indoor(0x01, 300000).filter_use, 0.05f));
-    check("filter counter expires", std::isnan(r.indoor(0x01, 700000).filter_use));
+    check("filter counter expires", std::isnan(r.indoor(0x01, 700000).filter_use) &&
+                                        std::isnan(r.indoor(0x01, 700000).filter_hours_left));
   }
   {
     // Messages 16 to 18 of the second board and 1C pages 7 and 8, as logged

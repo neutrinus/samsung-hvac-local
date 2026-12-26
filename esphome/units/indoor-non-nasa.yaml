@@ -152,6 +152,20 @@ sensor:
       float v = hvac_local::non_nasa().indoor(0x${address}, millis()).filter_use;
       if (std::isfinite(v)) return v;
       return {};
+  # The same counter as hours of running until the filter alarm: 1000 after a reset, 0 once due
+  - platform: template
+    name: "Filter hours left"
+    device_id: ${unit_id}
+    unit_of_measurement: h
+    device_class: duration
+    state_class: measurement
+    icon: mdi:air-filter
+    accuracy_decimals: 0
+    update_interval: 60s
+    lambda: |-
+      float v = hvac_local::non_nasa().indoor(0x${address}, millis()).filter_hours_left;
+      if (std::isfinite(v)) return v;
+      return {};
 
 binary_sensor:
   # On while the unit asks the outdoor unit for heating or cooling (message 20). Off while the
