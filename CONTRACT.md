@@ -51,7 +51,7 @@ system, not in the bridge. Every entity is optional: a client hides what is miss
 | sensor | `Filter hours` (`filter_hours`) | h | Hours since the last filter reset (NASA 0x4222) |
 | sensor | `Filter capacity` (`filter_capacity`) | h | Hours until a cleaning is due (NASA 0x42E5) |
 | binary_sensor | `Filter alarm` (`filter_alarm`) | | On = the unit asks for a filter cleaning (NASA 0x4027, non-NASA message 20) |
-| button | `Filter reset` (`filter_reset`) | | Resets the filter counter (NASA 0x4025) |
+| button | `Filter reset` (`filter_reset`) | | Resets the filter counter (NASA 0x4025; non-NASA: optional, `extras/filter-reset-non-nasa.yaml`) |
 | switch | `Auto clean` (`auto_clean`) | | Automatic cleaning after cooling |
 | binary_sensor | `Defrosting` (`defrosting`) | | On while the unit defrosts (NASA 0x402E) |
 | switch | `Display light` (`display_light`) | | Display of the indoor unit on/off (NASA 0x4016). The unit does not report changes made elsewhere; the bridge reads it at boot, after each command and on power changes. |

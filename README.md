@@ -47,8 +47,8 @@ encrypted ESPHome API. The Samsung app (SmartThings) keeps working next to it.
 
 ## Limits
 
-- **Older, non-NASA units** (see above) report less: no presets, climate action, filter reset, display light
-  or auto clean. Power is the unit's own figure where it sends one, else an estimate from the current
+- **Older, non-NASA units** (see above) report less: no presets, climate action, display light
+  or auto clean, and the filter reset is an optional extra (see below). Power is the unit's own figure where it sends one, else an estimate from the current
   (energy is counted by the bridge, and follows the unit's own counter where it has one; set `power_factor` if you can compare it with a real meter). This support is new and has had little testing on
   real units.
 - **Deep standby**: some time after the AC is switched off, it stops talking on the bus. The
@@ -70,6 +70,8 @@ device. Things worth knowing:
   there too (Home Assistant 2026.11.1 or newer); the `Defrosting` binary sensor works on any version.
 - **Energy dashboard**: add the outdoor unit's `Energy` sensor under *Settings → Dashboards → Energy →
   Individual devices*. It is the AC's own counter, so restarts of the bridge do not cause gaps or spikes.
+- **Filter reset on older, non-NASA units**: include [`extras/filter-reset-non-nasa.yaml`](esphome/extras/filter-reset-non-nasa.yaml)
+  once per indoor unit for a `Filter reset` button. It needs a `samsung_ac` that sends the reset (see the file).
 - **Energy per room (multi-split)**: include [`extras/energy-split.yaml`](esphome/extras/energy-split.yaml)
   once per indoor unit for `Estimated power` / `Estimated energy` on each indoor unit. The outdoor power is
   split by the capacity each unit requests from the outdoor unit (NASA 0x4211), falling back to how

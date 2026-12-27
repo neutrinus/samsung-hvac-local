@@ -1,0 +1,30 @@
+# Samsung HVAC Local: filter reset for an indoor unit of an older, non-NASA system
+#
+# Adds a "Filter reset" button to the unit. It clears the unit's filter counter ("Filter usage",
+# "Filter hours left") and "Filter alarm", like the filter reset of the remote.
+#
+# Needs a samsung_ac that sends the reset: a control message (b0) with the unit's current state
+# and bit 0x20 set in byte 7. Set the samsung_ac_source substitution to a version that has it,
+# for example github://neutrinus/esphome_samsung_hvac_bus@non-nasa-all. With a samsung_ac that
+# lacks it the button does nothing.
+#
+# Reported to work on an AR09NXWSAURNEU while the unit was running (mode, set temperature and
+# fan stayed as they were). Not tested with the unit switched off.
+#
+# Include once per indoor unit, with the same unit_id as its units/indoor-non-nasa.yaml:
+#
+#   living_filter_reset: !include
+#     file: samsung-hvac-local/esphome/extras/filter-reset-non-nasa.yaml
+#     vars: { unit_id: living }
+
+button:
+  - platform: template
+    name: "Filter reset"
+    device_id: ${unit_id}
+    icon: mdi:air-filter
+    entity_category: config
+    on_press:
+      - lambda: |-
+          esphome::samsung_ac::ProtocolRequest request;
+          request.filter_reset = true;
+          id(${unit_id}_climate)->device->publish_request(request);
