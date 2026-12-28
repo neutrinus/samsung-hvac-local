@@ -77,6 +77,9 @@ device. Things worth knowing:
   split by the capacity each unit requests from the outdoor unit (NASA 0x4211), falling back to how
   far each room still is from its set temperature. The shares add up to the measured total, but per room it is an
   estimate. In the energy dashboard, add the outdoor `Energy` as the total and these as its children.
+  On older, non-NASA systems [`extras/energy-split-non-nasa.yaml`](esphome/extras/energy-split-non-nasa.yaml)
+  does the same with a choice of how to divide (`energy_split_strategy`: `capacity`, `valve` or `heat`);
+  none of the three has been checked against a measurement per room.
 - **Outdoor diagnostics**: compressor frequency, discharge and condenser temperatures, fan speed, current,
   voltage, operation mode and a defrost cycle counter. They are disabled by default; enable them on the
   outdoor unit's device page. Not every model reports every value.

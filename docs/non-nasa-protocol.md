@@ -295,6 +295,43 @@ its counter, and three more readings followed in the morning. The mains voltage 
 - **At rest** the meter shows 23 to 31 W, 0.5 A and a power factor of 0.2 for both systems
   together, while both units report no current and no power.
 
+## Dividing the power over the indoor units
+
+No message carries the consumption of one indoor unit: nothing of the kind is among the 1.2 million
+logged messages, and `c5`, where a single split counts its energy, is all zero on the multi split.
+The total is measured (`a5`); how it divides is a guess. `extras/energy-split-non-nasa.yaml` offers
+three ways to guess, chosen with the substitution `energy_split_strategy`:
+
+| Strategy | Weight of a unit | Source |
+|----------|------------------|--------|
+| `capacity` | The capacity it asks of the outdoor unit | `40`: byte 9 times 16/16, 11/16 or 9/16 by the level in byte 11 |
+| `valve` | Steps its expansion valve is open beyond 80, its resting position | `f1`, valve A to D for address 00 to 03 |
+| `heat` | Coil temperature (mean of pipe in and pipe out) minus room temperature, times fan speed | `2f`, `23` |
+
+Replayed over the night of 2026-12-23/24 (19:57 to 08:20, heating, 6.81 kWh by `a5`), the share of
+each indoor unit in the energy that the strategy could assign:
+
+| Strategy | 00 | 01 | 02 | 03 | Energy while no unit had a weight |
+|----------|----|----|----|----|-----------------------------------|
+| `capacity` | 60 % | 10 % | 26 % | 3 % | 1.45 kWh |
+| `valve` | 62 % | 10 % | 25 % | 3 % | 0.44 kWh |
+| `heat` | 48 % | 6 % | 42 % | 4 % | 0.33 kWh |
+
+- `capacity` and `valve` agree: within 3 to 8 points in every hour. That is no independent
+  confirmation, the outdoor unit sets the valves from the requests.
+- `heat` moves 12 points from unit 00 to unit 02, and in single hours differs from `capacity` by 17
+  to 36 points. Unit 02 handed over more heat than its request suggests, or its fan speed and coil
+  temperature overstate what it hands over: airflow is not proportional to rpm, and the two pipe
+  sensors are not the whole coil.
+- For a fifth of the energy (1.45 kWh) no unit asked for anything: the compressor runs on after the
+  last unit is satisfied. With `capacity` that part is split evenly over the units that are
+  switched on; the other two strategies still see where the refrigerant and the heat go.
+- Which is nearest to the truth is **not known**. It would take a measurement per room (heat
+  delivered: airflow and air temperature in and out), or runs with one unit at a time at different
+  loads to learn what a unit costs at a given coil temperature and fan speed.
+
+Script: `analiza-2026-12-24/split.py` beside the frame tables.
+
 ## Controller to indoor unit
 
 The outdoor unit sends `d1` to `ad` every 0.6 s. *Inferred:* byte 4 has one bit for each

@@ -1,0 +1,65 @@
+# Samsung HVAC Local: estimated power and energy per indoor unit of an older, non-NASA multi-split
+#
+# Like extras/energy-split.yaml, with a choice of how the outdoor unit's power is divided. The bus
+# carries no consumption per indoor unit, so every choice is an estimate: the shares always add up
+# to the outdoor unit's Power, how it divides between rooms is a guess.
+#
+# Set the strategy once for the whole bridge, in your substitutions:
+#
+#   substitutions:
+#     energy_split_strategy: capacity   # capacity (default), valve or heat
+#
+#   capacity  by the capacity each unit asks of the outdoor unit (message 40)
+#   valve     by how far each unit's expansion valve is open (message F1; ports A to D must serve
+#             addresses 00 to 03, as they do when the pipes are connected in order)
+#   heat      by what each unit hands over to its room: coil temperature above (or below) the room
+#             temperature, times its fan speed
+#
+# See components/hvac_local/non_nasa.h (split_weight) and docs/non-nasa-protocol.md for how they
+# compared on logged data. Use this file or extras/energy-split.yaml, not both.
+#
+# Include once per indoor unit, with the same unit_id and address as its units/indoor-non-nasa.yaml:
+#
+#   living_energy: !include
+#     file: samsung-hvac-local/esphome/extras/energy-split-non-nasa.yaml
+#     vars: { unit_id: living, address: "00" }
+
+substitutions:
+  energy_split_strategy: capacity
+
+sensor:
+  - platform: template
+    name: "Estimated power"
+    id: ${unit_id}_estimated_power
+    device_id: ${unit_id}
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: 10s
+    lambda: |-
+      hvac_local::UnitLoad load;
+      auto *c = id(${unit_id}_climate);
+      load.on = c->mode != climate::CLIMATE_MODE_OFF;
+      // NAN while the values are unknown: the split then falls back to the temperature gap
+      load.demand = hvac_local::split_weight(hvac_local::SplitStrategy::${energy_split_strategy}, 0x${address}, millis());
+      load.delta = c->target_temperature - c->current_temperature;  // K to heat, NAN while unknown
+      if (c->mode == climate::CLIMATE_MODE_COOL || c->mode == climate::CLIMATE_MODE_DRY) load.delta = -load.delta;
+      if (c->mode == climate::CLIMATE_MODE_HEAT_COOL || c->mode == climate::CLIMATE_MODE_AUTO) load.delta = fabsf(load.delta);
+      if (c->mode == climate::CLIMATE_MODE_FAN_ONLY) load.delta = -10.0f;  // no compressor power
+      if (!id(hvac_bus_active).state) return 0.0f;  // stale outdoor power: count nothing
+      return hvac_local::update_and_split("${unit_id}", load, id(hvac_outdoor_power_w));
+
+  - platform: integration
+    name: "Estimated energy"
+    device_id: ${unit_id}
+    sensor: ${unit_id}_estimated_power
+    time_unit: h
+    integration_method: left
+    restore: true
+    unit_of_measurement: kWh
+    device_class: energy
+    state_class: total_increasing
+    accuracy_decimals: 3
+    filters:
+      - multiply: 0.001

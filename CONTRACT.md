@@ -62,7 +62,7 @@ system, not in the bridge. Every entity is optional: a client hides what is miss
 | binary_sensor | `WindFree` (`windfree`) | | On while WindFree is active, as set with the remote. Read only (non-NASA only) |
 | binary_sensor | `Quiet` (`quiet`) | | On while Quiet (or Comfort) is active, as set with the remote. Read only (non-NASA only) |
 | text_sensor | `Error history` (`error_history`) | | Error codes the unit remembers, e.g. `E161, E161, E559`; `none` when empty (non-NASA only, inferred, diagnostic) |
-| sensor | `Estimated power` (`estimated_power`) | W | Optional (`extras/energy-split.yaml`): this unit's share of the outdoor power. An estimate. |
+| sensor | `Estimated power` (`estimated_power`) | W | Optional (`extras/energy-split.yaml`, or `extras/energy-split-non-nasa.yaml` with a choice of how to divide): this unit's share of the outdoor power. An estimate. |
 | sensor | `Estimated energy` (`estimated_energy`) | kWh | Optional: cumulative `Estimated power`, kept across bridge restarts |
 
 **Climate values**:
