@@ -2,7 +2,8 @@
 #
 # Use this instead of units/indoor.yaml when the logs list short addresses under "Discovered
 # devices" (Indoor: 00, 01, ... and Outdoor: c8). These units report less than NASA units: no
-# presets, filter reset, display light, auto clean or defrost state per room.
+# presets, display light, auto clean or defrost state per room. A filter reset button is an
+# optional extra: extras/filter-reset-non-nasa.yaml.
 #
 # Include once per indoor unit, with vars:
 #   address:   address of the indoor unit, "00" to "03" (keep the quotes)
@@ -179,7 +180,8 @@ binary_sensor:
       float v = hvac_local::non_nasa().indoor(0x${address}, millis()).demand;
       if (std::isfinite(v)) return v > 0;
       return {};
-  # The unit asks for a filter cleaning (message 20). Reset it with the remote.
+  # The unit asks for a filter cleaning (message 20). Reset it with the remote or with the button
+  # of extras/filter-reset-non-nasa.yaml.
   - platform: template
     name: "Filter alarm"
     device_id: ${unit_id}

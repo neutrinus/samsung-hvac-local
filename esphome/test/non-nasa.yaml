@@ -26,6 +26,12 @@ packages:
   outdoor: !include
     file: ../units/outdoor-non-nasa.yaml
     vars: { address: "c8", unit_id: outdoor, unit_name: "Outdoor unit" }
+  living_filter_reset: !include
+    file: ../extras/filter-reset-non-nasa.yaml
+    vars: { unit_id: living }
+  bedroom_filter_reset: !include
+    file: ../extras/filter-reset-non-nasa.yaml
+    vars: { unit_id: bedroom }
   living_energy: !include
     file: ../extras/energy-split.yaml
     vars: { unit_id: living }
