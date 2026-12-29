@@ -339,4 +339,38 @@ inline NonNasaReader &non_nasa() {
   return reader;
 }
 
+// How the power of a multi split is divided over its indoor units (extras/energy-split-non-nasa.yaml).
+// The bus carries no consumption per indoor unit, so each of these is a guess at the share:
+//   capacity  what the unit asks of the outdoor unit (message 40). The outdoor unit plans with it.
+//   valve     how far the unit's expansion valve is open beyond its resting position (message F1),
+//             a measure of the refrigerant sent to that unit. Ports A to D serve addresses 00 to 03.
+//   heat      what the unit hands over to the room: the difference between its coil (mean of the
+//             two pipe temperatures) and the room, times the speed of its fan.
+// On one night of heating, capacity and valve agreed within a few points; heat gave one room
+// 12 points less and another 16 more (docs/non-nasa-protocol.md). Which is nearest is not known.
+enum class SplitStrategy { capacity, valve, heat };
+
+// An expansion valve rests at 80 steps on a unit that gets nothing while others heat.
+constexpr float VALVE_REST_STEPS = 80.0f;
+
+// Weight of an indoor unit for the split: any scale, 0 for a unit that takes nothing, NAN while
+// the values it needs are not known.
+inline float split_weight(SplitStrategy strategy, const NonNasaIndoor &indoor, const NonNasaOutdoor &outdoor,
+                          uint8_t address) {
+  switch (strategy) {
+    case SplitStrategy::valve:
+      if (address > 3 || std::isnan(outdoor.expansion_valve[address])) return NAN;
+      return std::fmax(0.0f, outdoor.expansion_valve[address] - VALVE_REST_STEPS);
+    case SplitStrategy::heat:
+      return std::fabs((indoor.pipe_in + indoor.pipe_out) / 2.0f - indoor.room) * indoor.fan_rpm;
+    case SplitStrategy::capacity:
+    default:
+      return indoor.capacity_request_kw;
+  }
+}
+
+inline float split_weight(SplitStrategy strategy, uint8_t address, uint32_t now_ms) {
+  return split_weight(strategy, non_nasa().indoor(address, now_ms), non_nasa().outdoor(), address);
+}
+
 }  // namespace hvac_local

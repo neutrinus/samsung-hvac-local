@@ -9,6 +9,7 @@ substitutions:
   cap_sleep: "false"
   cap_eco: "false"
   cap_longreach: "false"
+  energy_split_strategy: heat # not the default, so that the substitution is exercised
 
 esphome:
   name: samsung-hvac-ci-non-nasa
@@ -33,11 +34,11 @@ packages:
     file: ../extras/filter-reset-non-nasa.yaml
     vars: { unit_id: bedroom }
   living_energy: !include
-    file: ../extras/energy-split.yaml
-    vars: { unit_id: living }
+    file: ../extras/energy-split-non-nasa.yaml
+    vars: { unit_id: living, address: "00" }
   bedroom_energy: !include
-    file: ../extras/energy-split.yaml
-    vars: { unit_id: bedroom }
+    file: ../extras/energy-split-non-nasa.yaml
+    vars: { unit_id: bedroom, address: "01" }
 
 wifi:
   ssid: ci

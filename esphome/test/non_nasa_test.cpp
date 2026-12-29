@@ -233,6 +233,35 @@ int main() {
     const float *v = r.outdoor().expansion_valve;
     check("expansion valves", near(v[0], 80) && near(v[1], 170) && near(v[2], 80) && near(v[3], 480));
   }
+  {
+    // Weights for the split of the outdoor power over the indoor units
+    using hvac_local::split_weight;
+    using hvac_local::SplitStrategy;
+    hvac_local::NonNasaIndoor in;
+    hvac_local::NonNasaOutdoor out;
+    check("split: nothing known", std::isnan(split_weight(SplitStrategy::capacity, in, out, 1)) &&
+                                      std::isnan(split_weight(SplitStrategy::valve, in, out, 1)) &&
+                                      std::isnan(split_weight(SplitStrategy::heat, in, out, 1)));
+    in.capacity_request_kw = 2.2f;
+    in.room = 22.0f;
+    in.pipe_in = 40.0f;
+    in.pipe_out = 36.0f;
+    in.fan_rpm = 850;
+    out.expansion_valve[1] = 170;
+    out.expansion_valve[2] = 80;
+    out.expansion_valve[3] = 52;
+    check("split by capacity", near(split_weight(SplitStrategy::capacity, in, out, 1), 2.2f));
+    check("split by valve", near(split_weight(SplitStrategy::valve, in, out, 1), 90));
+    check("split by valve: at rest or below", near(split_weight(SplitStrategy::valve, in, out, 2), 0) &&
+                                                  near(split_weight(SplitStrategy::valve, in, out, 3), 0));
+    check("split by valve: no port for the address", std::isnan(split_weight(SplitStrategy::valve, in, out, 4)));
+    check("split by heat", near(split_weight(SplitStrategy::heat, in, out, 1), 16.0f * 850));
+    in.pipe_in = 8.0f;
+    in.pipe_out = 12.0f;
+    check("split by heat: cooling", near(split_weight(SplitStrategy::heat, in, out, 1), 12.0f * 850));
+    in.fan_rpm = 0;
+    check("split by heat: fan stopped", near(split_weight(SplitStrategy::heat, in, out, 1), 0));
+  }
   std::printf(failures ? "%d FAILED\n" : "all passed\n", failures);
   {
     // The energy counter of a single split: 4.5 kWh, as shown by the remote's Usage with the byte at 45
