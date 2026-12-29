@@ -409,23 +409,28 @@ damage.
 
 ## Open questions
 
+Since these notes were written, the definitions that Samsung's service software ships for this
+protocol have been read: see [Non-NASA field reference](non-nasa-field-reference.md). They settle
+several of the guesses below; those rows now say so. They do not cover `8d`, `a5`, `c5`, `a9`,
+`82`, `db`, `25`, `19`, `ef` or the board `cc`, which remain as inferred from the logs.
+
 Every message that either system sent in a day of short logs and in the twelve hours of the night
 after is in the tables above (about 1.4 million messages); the night brought no message and no
 page that the day had not shown. No defrost happened in either, at 3 to 8 °C outside, although the
 coil of the multi split went down to -9 °C in each of its short runs (that of the single split
-stayed within a degree of the air). So what a defrost looks like is still to be seen; `f0` byte 4
-was zero throughout.
+stayed within a degree of the air). So a defrost is still to be seen; `f0` byte 4 was zero throughout. The field reference confirms
+where to look: `f0` byte 4 bit `20`, `20` byte 8 bit `10`, and state 5 or 6 in `f3` byte 6.
 
 Guesses, and what would settle each:
 
 | What | Guess | What would settle it |
 |---|---|---|
-| `f3` byte 7 | The discharge temperature the unit aims at (multi split: minus 55) | Long runs: the discharge temperature should settle near it, and the valve should close while it is below and open while it is above. On the single split the discharge temperature stayed 22 to 33 K below it at every speed from 43 to 81 Hz, through a night, with the valve at its smallest opening (77 steps), but that unit is suspected of a fault, so this proves nothing yet. |
-| `f4` byte 4 | Heat sink temperature + 55 | A defrost or a hot day: it should rise when the fan stops under load. |
-| `f4` byte 7 | Compressor current in A, swinging with the rotation up to 47 Hz | A clamp meter on a compressor lead. |
+| `f3` byte 7 | Settled by the field reference: the target discharge temperature, minus 55 | |
+| `f4` byte 4 | Settled by the field reference: heat sink temperature, minus 55 | |
+| `f4` byte 7 | Compressor current in A, swinging with the rotation up to 47 Hz. The field reference calls it a current in 0.1 A, which does not fit this unit | A clamp meter on a compressor lead. |
 | 48 to 54 Hz, single split | A band the drive leaves out (a change in its way of working, or a resonance) | Another unit of that model: the same band? |
 | `c5` byte 6, single split | Energy in 0.1 kWh, as shown by Usage (read twice) | Open: what it does through a defrost, and whether it is the outdoor unit alone. |
-| `40` byte 11, values 1, 2 and 6 | Levels of cooling near the target | Thermostat cycles in cooling. |
+| `40` byte 11, values 1, 2 and 6 | Levels of cooling near the target. The field reference names the low nibble the heat demand of the room | Thermostat cycles in cooling. |
 | `8f` and `80` byte 9 | A check after the first start of cooling: does the coil get cold in 3 min 20 s | A second start of cooling at other temperatures; a unit that fails the check. |
 | `a9` byte 7 | A constant per mode (`8f` heating, `28` cooling) | Other modes: dry, fan, auto. |
 | `a9` byte 8 | Steps of the first run in heating after the unit is switched on | Not known what to look for. |
@@ -434,12 +439,12 @@ Guesses, and what would settle each:
 | `db` page 3 bytes 7-8 | A counter that moves on by about 12100 per switch-off | Several switch-offs in a row, and one after a power cycle. |
 | `24` byte 9 | Relative humidity at the unit's sensor | A hygrometer at the intake of the unit for a day. |
 | `1c` page 2 bytes 5 to 7 | A number of the unit or its board; not the serial number on the label | Labels and boards of more units. |
-| `1c` pages 1 and 4, `21` page `40` | Software code and date | Not known; the label has no date to compare with. |
-| `28` codes 2 and 3 | Installation option codes | Entering an option code with the remote. |
+| `1c` pages 1 and 4, `21` page `40` | `21` page `40` is settled by the field reference: database code and date of the indoor unit's software (`93 4a 82 08` = year 8, month 2, day 1 on all five units). `1c` pages 1 and 4 are not in it | |
+| `28` codes 2 and 3 | Code 2 is settled by the field reference: the installation option code. Code 3 is not in it | Entering an option code with the remote. |
 | `16` bytes 10-11 on the unit here | A sensor that reads 7 to 10 K low | Its resistance against that of the other three, with the unit cold. |
 | `ef` from the outdoor unit, byte 6 | One bit per indoor unit | A system with two or three indoor units. |
 | `19` page `41` byte 10 (`fe`) | The mask of `d1` | A log taken with no controller registered. |
-| `f3` byte 10, low nibble | A set point per port | Not known what to look for. |
+| `f3` byte 10 | The field reference calls the whole byte the counter of the three minute restart delay; here it changes on the multi split and stays 0 on the single split | Its course around a compressor stop. |
 | `25` bytes 4 and 8 | Markers of the indoor unit after it is switched off | Not known what to look for. |
 
 Not understood, and constant in every log: the content of the `f5` tables; `c2` bytes 4 and 9;
