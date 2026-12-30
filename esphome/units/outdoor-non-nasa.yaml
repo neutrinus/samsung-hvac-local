@@ -78,6 +78,31 @@ samsung_ac:
           accuracy_decimals: 0
           icon: mdi:sine-wave
           entity_category: diagnostic
+        # TEST of samsung_ac branch non-nasa-snet-readings: its new readings, next to the entities
+        # this package reads itself (Fan speed, Four-way valve, Mains voltage)
+        - name: "Test fan speed"
+          device_id: ${unit_id}
+          message: 0xF008
+          unit_of_measurement: rpm
+          accuracy_decimals: 0
+          entity_category: diagnostic
+        - name: "Test four-way valve"
+          device_id: ${unit_id}
+          message: 0xF009
+          accuracy_decimals: 0
+          entity_category: diagnostic
+        - name: "Test operating state" # 1 off, 2 safety, 3 stasis, 4 normal, 5 defrost, 6 non-stop defrost
+          device_id: ${unit_id}
+          message: 0xF306
+          accuracy_decimals: 0
+          entity_category: diagnostic
+        - name: "Test mains voltage" # with non_nasa_mains_voltage: auto
+          device_id: ${unit_id}
+          message: 0xF3F0
+          unit_of_measurement: V
+          device_class: voltage
+          accuracy_decimals: 0
+          entity_category: diagnostic
         # Defrost control active: counted below
         - id: ${unit_id}_defrost_control
           internal: true

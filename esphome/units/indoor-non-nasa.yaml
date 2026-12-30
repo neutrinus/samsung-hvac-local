@@ -38,6 +38,24 @@ samsung_ac:
           temperature_step:
             target_temperature: 1 # whole degrees only on this protocol
             current_temperature: 0.1 # whole degrees from message 20; tenths once samsung_ac reads message 2F
+      # TEST of samsung_ac branch non-nasa-snet-readings: its new readings from message 20, next
+      # to Demand, which this package reads itself
+      custom_sensor:
+        - name: "Test defrost"
+          device_id: ${unit_id}
+          message: 0x2008
+          accuracy_decimals: 0
+          entity_category: diagnostic
+        - name: "Test asks for compressor"
+          device_id: ${unit_id}
+          message: 0x2009
+          accuracy_decimals: 0
+          entity_category: diagnostic
+        - name: "Test fault mask"
+          device_id: ${unit_id}
+          message: 0x200A
+          accuracy_decimals: 0
+          entity_category: diagnostic
       room_temperature: # whole degrees; published below with a decimal
         id: ${unit_id}_room_whole
         internal: true
